@@ -146,9 +146,12 @@ func (s *MongoDBEventStore) ListEventsFiltered(filter bson.M, limit, offset int,
 		dateDir = 1
 	}
 
-	// Build find options
+	// Build find options. start_time (zero-padded "HH:MM", see normalizeTime)
+	// is the real same-day tiebreaker — "order" is never actually populated
+	// for regular synced events (always 0), so using it as the tiebreak left
+	// same-day ordering to Mongo's arbitrary natural order.
 	findOpts := options.Find().
-		SetSort(bson.D{{Key: "date", Value: dateDir}, {Key: "order", Value: 1}})
+		SetSort(bson.D{{Key: "date", Value: dateDir}, {Key: "start_time", Value: 1}})
 
 	if limit > 0 {
 		findOpts.SetLimit(int64(limit))
