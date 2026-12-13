@@ -126,15 +126,19 @@ func serverFn(cmd *cobra.Command, args []string) {
 	// Start API server with dependencies
 	app := api.NewApp(partStore, eventStore, mongoEventTypeStore, mongoTemplateStore, kabbalahmediaClient, templateConfig, apiSecretKey, bbLineupBaseURL)
 
-	// bb-lineup sync can be paused independently (e.g. while investigating a
-	// data issue) without touching the events.kli.one sync or redeploying —
-	// just restart with BB_LINEUP_SYNC_ENABLED=false.
-	bbLineupSyncEnabled := true
+	// bb-lineup sync defaults to OFF — it must be explicitly opted into with
+	// BB_LINEUP_SYNC_ENABLED=true. Defaulting to enabled-unless-disabled bit
+	// us twice: once where no override was ever set, and once where a
+	// redeploy silently dropped an existing "false" override, both times
+	// turning the sync back on unnoticed.
+	bbLineupSyncEnabled := false
 	if viper.IsSet("bb_lineup.sync_enabled") {
 		bbLineupSyncEnabled = viper.GetBool("bb_lineup.sync_enabled")
 	}
-	if !bbLineupSyncEnabled {
-		log.Println("bb-lineup sync: DISABLED (BB_LINEUP_SYNC_ENABLED=false)")
+	if bbLineupSyncEnabled {
+		log.Println("bb-lineup sync: ENABLED (BB_LINEUP_SYNC_ENABLED=true)")
+	} else {
+		log.Println("bb-lineup sync: DISABLED (default — set BB_LINEUP_SYNC_ENABLED=true to enable)")
 	}
 
 	// Background sync from events.kli.one and bb-lineup every 10 minutes
