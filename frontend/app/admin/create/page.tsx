@@ -145,6 +145,9 @@ function CreateEventPageContent() {
     { code: 'tr', name: 'Turkish (Türkçe)' },
     { code: 'pt-BR', name: 'Portuguese (Português)' },
     { code: 'bg', name: 'Bulgarian (Български)' },
+    { code: 'ka', name: 'Georgian (ქართული)' },
+    { code: 'hr', name: 'Croatian (Hrvatski)' },
+    { code: 'ro', name: 'Romanian (Română)' },
   ]
 
   const handleSubmit = async (e: React.FormEvent) => {

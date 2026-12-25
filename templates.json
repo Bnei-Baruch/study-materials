@@ -1,5 +1,5 @@
 {
-  "languages": ["he", "en", "ru", "es", "de", "it", "fr", "uk", "tr", "pt-BR", "bg"],
+  "languages": ["he", "en", "ru", "es", "de", "it", "fr", "uk", "tr", "pt-BR", "bg", "ka", "hr", "ro"],
   "preparation": {
     "he": "הכנה לשיעור",
     "en": "Preparation to lesson",
@@ -11,7 +11,10 @@
     "uk": "Підготовка до уроку",
     "tr": "Ders Hazırlığı",
     "pt-BR": "Preparação para a aula",
-    "bg": "Подготовка за урока"
+    "bg": "Подготовка за урока",
+    "ka": "მზადება გაკვეთილისთვის",
+    "hr": "Priprema za lekciju",
+    "ro": "Pregătire pentru lecție"
   },
   "templates": [
     {
@@ -28,7 +31,10 @@
         "uk": "Записаний урок",
         "tr": "Kaydedilmiş Ders",
         "pt-BR": "Aula Gravada",
-        "bg": "Записан урок"
+        "bg": "Записан урок",
+        "ka": "ჩაწერილი გაკვეთილი",
+        "hr": "Snimljena lekcija",
+        "ro": "Lecție înregistrată"
       }
     },
     {
@@ -45,7 +51,10 @@
         "uk": "Пряма трансляція з Равом",
         "tr": "Rav ile Canlı Yayın",
         "pt-BR": "Transmissão ao Vivo com Rav",
-        "bg": "Пряко предаване с Рав"
+        "bg": "Пряко предаване с Рав",
+        "ka": "პირდაპირი ეთერი რავთან ერთად",
+        "hr": "Izravni prijenos s Ravom",
+        "ro": "Transmisiune în direct cu Rav"
       }
     },
     {
@@ -62,7 +71,10 @@
         "uk": "Урок ТЕС з РАБАШем",
         "tr": "RABASH ile TES Dersi",
         "pt-BR": "Aula TES com RABASH",
-        "bg": "Урок ТЕС с РАБАШ"
+        "bg": "Урок ТЕС с РАБАШ",
+        "ka": "TES-ის გაკვეთილი რაბაშთან ერთად",
+        "hr": "TES lekcija s RABASH-em",
+        "ro": "Lecție TES cu RABASH"
       }
     },
     {
@@ -79,7 +91,10 @@
         "uk": "Читаємо Зоар",
         "tr": "Zohar Okuma",
         "pt-BR": "Leitura do Zohar",
-        "bg": "Четене на Зоар"
+        "bg": "Четене на Зоар",
+        "ka": "ზოჰარის კითხვა",
+        "hr": "Čitanje Zohara",
+        "ro": "Citirea Zohar-ului"
       }
     },
     {
@@ -96,7 +111,10 @@
         "uk": "Будуємо духовне суспільство",
         "tr": "Ruhani Bir Toplum İnşa Etmek",
         "pt-BR": "Construindo uma Sociedade Espiritual",
-        "bg": "Изграждаме духовно общество"
+        "bg": "Изграждаме духовно общество",
+        "ka": "სულიერი საზოგადოების აშენება",
+        "hr": "Izgradnja duhovnog društva",
+        "ro": "Construirea unei societăți spirituale"
       }
     },
     {
@@ -113,7 +131,10 @@
         "uk": "Бесіди на шляху",
         "tr": "Yol Üzerinde Sohbetler",
         "pt-BR": "Conversas no Caminho",
-        "bg": "Разговори по пътя"
+        "bg": "Разговори по пътя",
+        "ka": "საუბრები გზაში",
+        "hr": "Razgovori na putu",
+        "ro": "Conversații pe drum"
       }
     },
     {
@@ -130,7 +151,10 @@
         "uk": "Навчання з друзями",
         "tr": "Arkadaşlarla Çalışmak",
         "pt-BR": "Estudar com Amigos",
-        "bg": "Учене с приятели"
+        "bg": "Учене с приятели",
+        "ka": "სწავლა მეგობრებთან ერთად",
+        "hr": "Učenje s prijateljima",
+        "ro": "Studiu cu prietenii"
       }
     },
     {
@@ -147,7 +171,10 @@
         "uk": "Читання статті в десятці",
         "tr": "On Kişilik Grupta Makale Okuma",
         "pt-BR": "Leitura do Artigo no Grupo de Dez",
-        "bg": "Четене на статията в десятката"
+        "bg": "Четене на статията в десятката",
+        "ka": "სტატიის კითხვა ათეულში",
+        "hr": "Čitanje članka u desetki",
+        "ro": "Citirea articolului în grupul de zece"
       }
     }
   ]

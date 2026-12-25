@@ -33,6 +33,10 @@ const localeMap: { [key: string]: string } = {
   uk: 'uk-UA',
   tr: 'tr-TR',
   'pt-BR': 'pt-BR',
+  bg: 'bg-BG',
+  ka: 'ka-GE',
+  hr: 'hr-HR',
+  ro: 'ro-RO',
 }
 
 /**

@@ -36,6 +36,9 @@ export default function PartForm({ eventId, eventDate, existingParts, onPartCrea
     tr: 'Ders Hazırlığı',
     'pt-BR': 'Preparação para a aula',
     bg: 'Подготовка за урока',
+    ka: 'მზადება გაკვეთილისთვის',
+    hr: 'Priprema za lekciju',
+    ro: 'Pregătire pentru lecție',
   }
 
   interface TemplateDefinition {
@@ -331,6 +334,9 @@ export default function PartForm({ eventId, eventDate, existingParts, onPartCrea
             <option value="tr">Turkish (tr)</option>
             <option value="pt-BR">Portuguese (pt-BR)</option>
             <option value="bg">Bulgarian (bg)</option>
+            <option value="ka">Georgian (ka)</option>
+            <option value="hr">Croatian (hr)</option>
+            <option value="ro">Romanian (ro)</option>
           </select>
         </div>
       </div>

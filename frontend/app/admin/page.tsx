@@ -21,6 +21,10 @@ const LANGUAGES = {
   uk: '🇺🇦 Українська',
   tr: '🇹🇷 Türkçe',
   'pt-BR': '🇧🇷 Português',
+  bg: '🇧🇬 Български',
+  ka: '🇬🇪 ქართული',
+  hr: '🇭🇷 Hrvatski',
+  ro: '🇷🇴 Română',
 }
 interface Event {
   id: string

@@ -105,6 +105,30 @@ const LIST_TRANSLATIONS: Record<string, ListTranslations> = {
     noEventsAvailable: 'Учебните материали скоро ще бъдат налични',
     viewAllMaterials: 'Вижте всички учебни материали',
   },
+  ka: {
+    studyMaterials: 'სასწავლო მასალები',
+    selectLesson: 'აირჩიეთ გაკვეთილი სიიდან',
+    loading: 'იტვირთება...',
+    error: 'მონაცემების ჩატვირთვის შეცდომა',
+    noEventsAvailable: 'სასწავლო მასალები მალე გამოჩნდება',
+    viewAllMaterials: 'ყველა სასწავლო მასალის ნახვა',
+  },
+  hr: {
+    studyMaterials: 'Materijali za učenje',
+    selectLesson: 'Odaberite lekciju s popisa',
+    loading: 'Učitavanje...',
+    error: 'Pogreška pri učitavanju podataka',
+    noEventsAvailable: 'Materijali za učenje uskoro će biti dostupni',
+    viewAllMaterials: 'Pogledaj sve materijale za učenje',
+  },
+  ro: {
+    studyMaterials: 'Materiale de studiu',
+    selectLesson: 'Selectați o lecție din listă',
+    loading: 'Se încarcă...',
+    error: 'Eroare la încărcarea datelor',
+    noEventsAvailable: 'Materialele de studiu vor fi disponibile în curând',
+    viewAllMaterials: 'Vezi toate materialele de studiu',
+  },
 }
 
 interface Event {
@@ -196,6 +220,10 @@ export function EmbeddedEventsList({
       it: 'fino a',  // Italian: until to
       fr: 'à',       // French: to
       uk: 'до',      // Ukrainian: until
+      bg: 'до',
+      ka: '–',
+      hr: 'do',
+      ro: 'până la',
     }
     
     const separator = separators[language] || '-'
@@ -257,6 +285,9 @@ export function EmbeddedEventsList({
             <option value="tr">Türkçe</option>
             <option value="pt-BR">Português</option>
             <option value="bg">Български</option>
+            <option value="ka">ქართული</option>
+            <option value="hr">Hrvatski</option>
+            <option value="ro">Română</option>
           </select>
         </div>
       </div>

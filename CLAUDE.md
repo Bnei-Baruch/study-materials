@@ -82,7 +82,7 @@ Config is loaded from `config.toml` with environment variable overrides (env tak
 
 ### Multi-Language Support
 
-Supported languages: `he`, `en`, `ru`, `es`, `de`, `it`, `fr`, `uk`, `tr`, `pt`, `bg`. Event titles are stored as `map[string]string`. The widget accepts a `data-language` attribute. Language definitions live in `templates.json` and are loaded into the frontend via the `/api/templates` endpoint.
+Supported languages: `he`, `en`, `ru`, `es`, `de`, `it`, `fr`, `uk`, `tr`, `pt`, `bg`, `ka`, `hr`, `ro`. Event titles are stored as `map[string]string`. The widget accepts a `data-language` attribute. Language definitions live in `templates.json` and are loaded into the frontend via the `/api/templates` endpoint.
 
 ### API Authentication
 

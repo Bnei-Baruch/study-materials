@@ -249,7 +249,7 @@ function AdminEventDetailPageContent() {
   const [originalParts, setOriginalParts] = useState<{ [key: string]: Part }>({})
   const [scrollToLangCode, setScrollToLangCode] = useState<string | null>(null)
   const [expandedPartOrders, setExpandedPartOrders] = useState<Set<number>>(new Set())
-  const orderedLanguageCodes = ['he', 'en', 'ru', 'es', 'uk', 'de', 'it', 'fr', 'tr', 'pt-BR', 'bg']
+  const orderedLanguageCodes = ['he', 'en', 'ru', 'es', 'uk', 'de', 'it', 'fr', 'tr', 'pt-BR', 'bg', 'ka', 'hr', 'ro']
 
   // Initialize expanded parts when parts load
   useEffect(() => {
@@ -293,6 +293,9 @@ function AdminEventDetailPageContent() {
     tr: '🇹🇷 Türkçe',
     'pt-BR': '🇧🇷 Português',
     bg: '🇧🇬 Български',
+    ka: '🇬🇪 ქართული',
+    hr: '🇭🇷 Hrvatski',
+    ro: '🇷🇴 Română',
   }
 
   const getDisplayNumber = (part: Part) => part.part_number

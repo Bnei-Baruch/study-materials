@@ -39,6 +39,9 @@ func SeedDefaultEventTypes(store EventTypeStore) error {
 				"tr": "Sabah Dersi",
 				"pt-BR": "Aula da Manhã",
 				"bg":    "Сутрешен урок",
+				"ka":    "დილის გაკვეთილი",
+				"hr":    "Jutarnja lekcija",
+				"ro":    "Lecție de dimineață",
 			},
 		},
 		{
@@ -57,6 +60,9 @@ func SeedDefaultEventTypes(store EventTypeStore) error {
 				"tr": "Öğlen Dersi",
 				"pt-BR": "Aula do Meio-dia",
 				"bg":    "Обеден урок",
+				"ka":    "შუადღის გაკვეთილი",
+				"hr":    "Podnevna lekcija",
+				"ro":    "Lecție de prânz",
 			},
 		},
 		{
@@ -75,6 +81,9 @@ func SeedDefaultEventTypes(store EventTypeStore) error {
 				"tr": "Akşam Dersi",
 				"pt-BR": "Aula da Noite",
 				"bg":    "Вечерен урок",
+				"ka":    "საღამოს გაკვეთილი",
+				"hr":    "Večernja lekcija",
+				"ro":    "Lecție de seară",
 			},
 		},
 		{
@@ -93,6 +102,9 @@ func SeedDefaultEventTypes(store EventTypeStore) error {
 				"tr": "Yemek",
 				"pt-BR": "Refeição",
 				"bg":    "Трапеза",
+				"ka":    "სადილობა",
+				"hr":    "Obrok",
+				"ro":    "Masă",
 			},
 		},
 		{
@@ -111,6 +123,9 @@ func SeedDefaultEventTypes(store EventTypeStore) error {
 				"tr": "Kongre",
 				"pt-BR": "Congresso",
 				"bg":    "Конгрес",
+				"ka":    "კონგრესი",
+				"hr":    "Kongres",
+				"ro":    "Congres",
 			},
 		},
 		{
@@ -129,6 +144,9 @@ func SeedDefaultEventTypes(store EventTypeStore) error {
 				"tr": "Ders",
 				"pt-BR": "Palestra",
 				"bg":    "Лекция",
+				"ka":    "ლექცია",
+				"hr":    "Predavanje",
+				"ro":    "Prelegere",
 			},
 		},
 		{
@@ -147,6 +165,9 @@ func SeedDefaultEventTypes(store EventTypeStore) error {
 				"tr":    "Diğer",
 				"pt-BR": "Outro",
 				"bg":    "Друго",
+				"ka":    "სხვა",
+				"hr":    "Ostalo",
+				"ro":    "Altele",
 			},
 		},
 		{
@@ -165,6 +186,9 @@ func SeedDefaultEventTypes(store EventTypeStore) error {
 				"tr":    "Bayram",
 				"pt-BR": "Feriado",
 				"bg":    "Празник",
+				"ka":    "დღესასწაული",
+				"hr":    "Praznik",
+				"ro":    "Sărbătoare",
 			},
 		},
 		{
@@ -183,6 +207,9 @@ func SeedDefaultEventTypes(store EventTypeStore) error {
 				"tr":    "Özel Etkinlik",
 				"pt-BR": "Evento Especial",
 				"bg":    "Специално събитие",
+				"ka":    "სპეციალური ღონისძიება",
+				"hr":    "Posebno događanje",
+				"ro":    "Eveniment special",
 			},
 		},
 	}

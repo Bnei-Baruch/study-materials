@@ -15,6 +15,9 @@ const LANGUAGES = {
   tr: 'Türkçe',
   'pt-BR': 'Português',
   bg: 'Български',
+  ka: 'ქართული',
+  hr: 'Hrvatski',
+  ro: 'Română',
 }
 
 const SITE_NAME = {
@@ -29,6 +32,9 @@ const SITE_NAME = {
   tr: 'BNEI BARUCH',
   'pt-BR': 'BNEI BARUCH',
   bg: 'БНЕЙ БАРУХ',
+  ka: 'ბნეი ბარუხი',
+  hr: 'BNEI BARUCH',
+  ro: 'BNEI BARUCH',
 }
 
 const SITE_TAGLINE = {
@@ -43,6 +49,9 @@ const SITE_TAGLINE = {
   tr: "KABBALAH L'AM",
   'pt-BR': "KABBALAH L'AM",
   bg: "KABBALAH L'AM",
+  ka: "KABBALAH L'AM",
+  hr: "KABBALAH L'AM",
+  ro: "KABBALAH L'AM",
 }
 
 const SITE_SUBTITLE = {
@@ -57,31 +66,34 @@ const SITE_SUBTITLE = {
   tr: 'Kabala Topluluğu',
   'pt-BR': 'Comunidade Cabalá',
   bg: 'Кабала Общност',
+  ka: 'კაბალას საზოგადოება',
+  hr: 'Zajednica Kabale',
+  ro: 'Comunitatea Cabala',
 }
 
 const USEFUL_LINKS: { labels: Record<string, string>; url: string }[] = [
   {
-    labels: { he: 'לוח אירועים', en: 'Events Calendar', ru: 'Календарь событий', es: 'Calendario de eventos', de: 'Veranstaltungskalender', it: 'Calendario eventi', fr: 'Calendrier des événements', uk: 'Календар подій', tr: 'Etkinlik Takvimi', 'pt-BR': 'Calendário de eventos', bg: 'Календар на събитията' },
+    labels: { he: 'לוח אירועים', en: 'Events Calendar', ru: 'Календарь событий', es: 'Calendario de eventos', de: 'Veranstaltungskalender', it: 'Calendario eventi', fr: 'Calendrier des événements', uk: 'Календар подій', tr: 'Etkinlik Takvimi', 'pt-BR': 'Calendário de eventos', bg: 'Календар на събитията', ka: 'ღონისძიებების კალენდარი', hr: 'Kalendar događanja', ro: 'Calendar evenimente' },
     url: 'https://events.kli.one',
   },
   {
-    labels: { he: 'מערכת הערבות', en: 'Arvut System', ru: 'Система Арвут', es: 'Sistema Arvut', de: 'Arvut-System', it: 'Sistema Arvut', fr: 'Système Arvut', uk: 'Система Арвут', tr: 'Arvut Sistemi', 'pt-BR': 'Sistema Arvut', bg: 'Система Арвут' },
+    labels: { he: 'מערכת הערבות', en: 'Arvut System', ru: 'Система Арвут', es: 'Sistema Arvut', de: 'Arvut-System', it: 'Sistema Arvut', fr: 'Système Arvut', uk: 'Система Арвут', tr: 'Arvut Sistemi', 'pt-BR': 'Sistema Arvut', bg: 'Система Арвут', ka: 'არვუტის სისტემა', hr: 'Sustav Arvut', ro: 'Sistemul Arvut' },
     url: 'https://arvut.kli.one',
   },
   {
-    labels: { he: 'אתר הכנס', en: 'Convention Site', ru: 'Сайт конгресса', es: 'Sitio del congreso', de: 'Kongressseite', it: 'Sito del convegno', fr: 'Site du congrès', uk: 'Сайт конгресу', tr: 'Kongre Sitesi', 'pt-BR': 'Site do congresso', bg: 'Сайт на конгреса' },
+    labels: { he: 'אתר הכנס', en: 'Convention Site', ru: 'Сайт конгресса', es: 'Sitio del congreso', de: 'Kongressseite', it: 'Sito del convegno', fr: 'Site du congrès', uk: 'Сайт конгресу', tr: 'Kongre Sitesi', 'pt-BR': 'Site do congresso', bg: 'Сайт на конгреса', ka: 'კონგრესის საიტი', hr: 'Stranica kongresa', ro: 'Site-ul congresului' },
     url: 'https://convention.kli.one',
   },
   {
-    labels: { he: 'קבלה מדיה', en: 'Kabbalah Media', ru: 'Каббала Медиа', es: 'Kabbalah Media', de: 'Kabbala Media', it: 'Kabbalah Media', fr: 'Kabbalah Média', uk: 'Кабала Медіа', tr: 'Kabbalah Medya', 'pt-BR': 'Kabbalah Media', bg: 'Кабала Медия' },
+    labels: { he: 'קבלה מדיה', en: 'Kabbalah Media', ru: 'Каббала Медиа', es: 'Kabbalah Media', de: 'Kabbala Media', it: 'Kabbalah Media', fr: 'Kabbalah Média', uk: 'Кабала Медіа', tr: 'Kabbalah Medya', 'pt-BR': 'Kabbalah Media', bg: 'Кабала Медия', ka: 'კაბალა მედია', hr: 'Kabbalah Media', ro: 'Kabbalah Media' },
     url: 'https://kabbalahmedia.info',
   },
   {
-    labels: { he: 'תשלומי בב', en: 'BB Payments', ru: 'Платежи ББ', es: 'Pagos BB', de: 'BB-Zahlungen', it: 'Pagamenti BB', fr: 'Paiements BB', uk: 'Платежі ББ', tr: 'BB Ödemeleri', 'pt-BR': 'Pagamentos BB', bg: 'Плащания ББ' },
+    labels: { he: 'תשלומי בב', en: 'BB Payments', ru: 'Платежи ББ', es: 'Pagos BB', de: 'BB-Zahlungen', it: 'Pagamenti BB', fr: 'Paiements BB', uk: 'Платежі ББ', tr: 'BB Ödemeleri', 'pt-BR': 'Pagamentos BB', bg: 'Плащания ББ', ka: 'BB გადახდები', hr: 'BB plaćanja', ro: 'Plăți BB' },
     url: 'https://pay.kli.one',
   },
   {
-    labels: { he: 'הבית הווירטואלי', en: 'Virtual Home', ru: 'Виртуальный дом', es: 'Hogar virtual', de: 'Virtuelles Zuhause', it: 'Casa virtuale', fr: 'Maison virtuelle', uk: 'Віртуальний дім', tr: 'Sanal Ev', 'pt-BR': 'Casa virtual', bg: 'Виртуален дом' },
+    labels: { he: 'הבית הווירטואלי', en: 'Virtual Home', ru: 'Виртуальный дом', es: 'Hogar virtual', de: 'Virtuelles Zuhause', it: 'Casa virtuale', fr: 'Maison virtuelle', uk: 'Віртуальний дім', tr: 'Sanal Ev', 'pt-BR': 'Casa virtual', bg: 'Виртуален дом', ka: 'ვირტუალური სახლი', hr: 'Virtualni dom', ro: 'Casa virtuală' },
     url: 'https://kli.one',
   },
 ]
