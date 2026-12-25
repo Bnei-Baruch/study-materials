@@ -346,6 +346,12 @@ function AdminPageContent() {
         >
           Create Event
         </Link>
+        <Link
+          href="/admin/access"
+          className="px-4 py-2 bg-white border border-gray-300 hover:border-gray-400 text-gray-800 font-medium rounded-lg transition duration-200"
+        >
+          Access
+        </Link>
         {/* Language selector dropdown */}
         <div className="relative">
           <button
