@@ -10,7 +10,7 @@ import { ADMIN_API_SCOPE, KcAdminError, KcGroup, KcUser, createKcAdmin } from '@
 // Groups that give this role are offered first; any other group can be found by search.
 const DEFAULT_ROLE = 'study-materials_admin'
 // Who may open the page. A convenience check; what a person can actually do is decided by Keycloak.
-const ALLOWED_ROLES = ['access-delegate', 'study-materials_admin']
+const ALLOWED_ROLES = ['access-delegate']
 const RECENT_KEY = 'access-recent-groups'
 const SCOPE_TRIED_KEY = 'access-scope-tried'
 
