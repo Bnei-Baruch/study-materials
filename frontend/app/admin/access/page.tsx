@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import LoginPage from '@/components/LoginPage'
 import { useAuth } from '@/contexts/AuthContext'
-import { getKeycloak } from '@/lib/keycloak'
+import { getKeycloak, hasRole } from '@/lib/keycloak'
 import { ADMIN_API_SCOPE, KcAdminError, KcGroup, KcUser, createKcAdmin } from '@/lib/keycloakAdmin'
 
 // Groups that give this role are offered first; any other group can be found by search.
 const DEFAULT_ROLE = 'study-materials_admin'
+// Who may open the page. A convenience check; what a person can actually do is decided by Keycloak.
+const ALLOWED_ROLES = ['access-delegate', 'study-materials_admin']
 const RECENT_KEY = 'access-recent-groups'
 const SCOPE_TRIED_KEY = 'access-scope-tried'
 
@@ -76,7 +78,19 @@ export default function AccessPage() {
     }
   }, [isLoading, isAuthenticated, ready, requestScope])
 
-  if (ready) return <AccessForm />
+  if (ready) {
+    if (!ALLOWED_ROLES.some(hasRole)) {
+      return (
+        <Shell>
+          <div className="bg-white rounded-lg shadow p-6">
+            <p>אין לחשבון שלך הרשאה להשתמש בדף הזה.</p>
+            <p className="text-sm text-gray-600 mt-2">צריך את התפקיד <code dir="ltr">access-delegate</code>.</p>
+          </div>
+        </Shell>
+      )
+    }
+    return <AccessForm />
+  }
 
   if (scopeMissing) {
     return (
