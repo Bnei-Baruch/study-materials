@@ -14,6 +14,11 @@ const SCOPE_TRIED_KEY = 'access-scope-tried'
 
 type Found = { user: KcUser; member: boolean }
 
+// A group that gives Keycloak admin roles, or this page's own role, must not be handed out from here.
+// This is a guard for mistakes, not a security boundary: the real limit is the permission set in Keycloak.
+const isSensitive = (roles: string[]) =>
+  roles.some((r) => r.startsWith('realm-management:') || r === 'access-delegate' || r.endsWith(': access-delegate'))
+
 const hasAdminScope = () =>
   String(getKeycloak().tokenParsed?.scope || '').split(' ').includes(ADMIN_API_SCOPE)
 
@@ -180,7 +185,7 @@ function AccessForm() {
   }
 
   const onAdd = (user: KcUser) => {
-    if (!group) return
+    if (!group || blocked) return
     run(async () => {
       const added = await admin.addToGroup(user.id, group.id)
       if (!added) {
@@ -196,6 +201,7 @@ function AccessForm() {
     })
   }
 
+  const blocked = !!roles && isSensitive(roles)
   const quick = [...suggested, ...recent.filter((r) => !suggested.some((s) => s.id === r.id))]
   const input = 'flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-base bg-white'
   const button = 'bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg px-4 py-2'
@@ -219,6 +225,11 @@ function AccessForm() {
             {roles && (
               <div className="text-sm text-gray-600">
                 {roles.length ? <>הקבוצה נותנת: <span dir="ltr">{roles.join(', ')}</span></> : 'לקבוצה עצמה אין תפקידים. ייתכן שהיא יורשת אותם מקבוצה שמעליה.'}
+              </div>
+            )}
+            {blocked && (
+              <div role="alert" className="text-sm rounded-lg bg-red-50 text-red-800 p-3">
+                הקבוצה הזאת נותנת הרשאות ניהול של קיקלוק, ולכן אי אפשר להוסיף אליה מכאן.
               </div>
             )}
             <button
@@ -275,7 +286,7 @@ function AccessForm() {
               </div>
               {member
                 ? <span className="text-green-700 text-sm shrink-0">בקבוצה</span>
-                : <button onClick={() => onAdd(user)} disabled={busy} className={`${button} shrink-0`}>הוספה</button>}
+                : <button onClick={() => onAdd(user)} disabled={busy || blocked} className={`${button} shrink-0`}>הוספה</button>}
             </div>
           ))}
         </section>
