@@ -60,7 +60,7 @@ The backend is a REST API using Gorilla Mux. Entry point: `main.go` → `cmd/roo
 
 ### Frontend (Next.js App Router)
 
-**`frontend/app/`** — Pages: `/` (public event list), `/admin` (dashboard), `/admin/create` (new event), `/admin/[id]` (edit event).
+**`frontend/app/`** — Pages: `/` (public event list), `/admin` (dashboard), `/admin/create` (new event), `/admin/[id]` (edit event), `/admin/access` (add a person to a Keycloak group with the signed-in admin's own token; needs the `kc-admin-api` client scope as Optional on the client).
 
 **`frontend/components/`** — React components for event forms, source search, template manager, etc.
 
