@@ -124,7 +124,10 @@ func resolveRegularType(a *App, titleEn string) string {
 //     holiday, special_event), unchanged from before.
 //   - regular rows (daily lessons, meals, ...) become local events too, within a
 //     rolling horizon, linked to their parent container via ParentEventID when the
-//     feed provides parentId. "Break" rows and rows with no Hebrew title are
+//     feed provides parentId. The dates of an upcoming convention, and of the
+//     convention week around it, are imported ahead of that horizon (see
+//     findConventionWindows); rows of the week with no parent of their own are
+//     linked to the week event. "Break" rows and rows with no Hebrew title are
 //     skipped entirely. "Lesson Preparation" rows are not imported as their own
 //     event; instead they widen the StartTime of the lesson they immediately
 //     precede (same day, prep's endTime == lesson's startTime).
@@ -133,7 +136,8 @@ func resolveRegularType(a *App, titleEn string) string {
 //
 // On update, only date/endDate/titles/start_time/end_time/parent_event_id are
 // overwritten — other admin-set fields (public, hide_from_lessons_tab, etc.) are
-// never touched.
+// never touched. The one exception is a session that an earlier sync stored as a
+// convention of its own: it gets a regular type and joins its convention.
 func (a *App) SyncExternalEvents() {
 	log.Println("[sync] Fetching external events from", externalEventsURL)
 
@@ -149,13 +153,18 @@ func (a *App) SyncExternalEvents() {
 		log.Printf("[sync] JSON decode error: %v", err)
 		return
 	}
+	a.applyExternalEvents(extEvents, time.Now().UTC().Truncate(24*time.Hour))
+}
+
+// applyExternalEvents upserts the rows of the feed, as of the given day.
+func (a *App) applyExternalEvents(extEvents []externalEvent, today time.Time) {
 	for i := range extEvents {
 		extEvents[i].StartTime = normalizeTime(extEvents[i].StartTime)
 		extEvents[i].EndTime = normalizeTime(extEvents[i].EndTime)
 		normalizePortugueseTitleKey(extEvents[i].Title)
 	}
 
-	today := time.Now().UTC().Truncate(24 * time.Hour)
+	windows := findConventionWindows(extEvents, today)
 	regularHorizon := today.AddDate(0, 0, regularEventsHorizonDays)
 
 	// Load every local event (no cap: this grows past 1000 over time as regular
@@ -207,6 +216,7 @@ func (a *App) SyncExternalEvents() {
 
 	// Phase 1: conference/holiday/special container events.
 	extIDToLocalID := make(map[string]string, len(extEvents))
+	specials := make(map[string]*storage.Event) // special events by external ID
 	for _, ext := range extEvents {
 		localType, ok := externalTypeMap[ext.Type]
 		if !ok {
@@ -271,6 +281,9 @@ func (a *App) SyncExternalEvents() {
 				}
 			}
 			extIDToLocalID[ext.ID] = local.ID
+			if ext.Type == "special" {
+				specials[ext.ID] = local
+			}
 		} else {
 			event := &storage.Event{
 				ExternalID:         ext.ID,
@@ -290,10 +303,29 @@ func (a *App) SyncExternalEvents() {
 			}
 			created++
 			extIDToLocalID[ext.ID] = event.ID
+			if ext.Type == "special" {
+				specials[ext.ID] = event
+			}
 		}
 	}
 
-	// Phase 2: regular events (daily lessons, meals, ...), within the rolling horizon.
+	// Link the special events of a convention week (a culture evening, a trip) to
+	// the week. A parent that an admin picked is kept.
+	for extID, local := range specials {
+		week := windows.weekFor(local.Date)
+		if week == "" || week == extID || local.ParentEventID != "" || extIDToLocalID[week] == "" {
+			continue
+		}
+		local.ParentEventID = extIDToLocalID[week]
+		if err := a.eventStore.SaveEvent(local); err != nil {
+			log.Printf("[sync] Link %s error: %v", extID, err)
+			continue
+		}
+		updated++
+	}
+
+	// Phase 2: regular events (daily lessons, meals, ...), within the rolling
+	// horizon or the dates of an upcoming convention.
 	for _, ext := range extEvents {
 		if ext.Type != "regular" {
 			continue
@@ -305,8 +337,17 @@ func (a *App) SyncExternalEvents() {
 			continue
 		}
 
+		// Convention sessions were once "conference" rows in the feed, so an earlier
+		// sync stored them as conventions of their own.
+		storedAsConvention := false
+		if local, exists := existingByExtID[ext.ID]; exists {
+			storedAsConvention = ext.ParentID != "" && local.Type == "convention"
+		} else if isSessionDetail(ext, regularByDate[ext.Date]) {
+			continue // belongs to the session around it
+		}
+
 		titleEn := strings.ToLower(ext.Title["en"])
-		if strings.Contains(titleEn, "break") {
+		if strings.Contains(titleEn, "break") && !storedAsConvention {
 			continue
 		}
 		if strings.Contains(titleEn, "preparation") {
@@ -320,7 +361,7 @@ func (a *App) SyncExternalEvents() {
 		if err != nil {
 			continue
 		}
-		if startDate.Before(today) || startDate.After(regularHorizon) {
+		if startDate.Before(today) || (startDate.After(regularHorizon) && !windows.contains(startDate)) {
 			continue
 		}
 
@@ -344,6 +385,8 @@ func (a *App) SyncExternalEvents() {
 		var parentEventID string
 		if ext.ParentID != "" {
 			parentEventID = extIDToLocalID[ext.ParentID]
+		} else if week := windows.weekFor(startDate); week != "" {
+			parentEventID = extIDToLocalID[week]
 		}
 
 		if local, exists := existingByExtID[ext.ID]; exists {
@@ -367,6 +410,11 @@ func (a *App) SyncExternalEvents() {
 			}
 			if local.ParentEventID != parentEventID {
 				local.ParentEventID = parentEventID
+				changed = true
+			}
+			if storedAsConvention && parentEventID != "" {
+				local.Type = resolveRegularType(a, ext.Title["en"])
+				local.HideFromLessonsTab = false
 				changed = true
 			}
 			if local.Titles == nil {

@@ -1,0 +1,8 @@
+[
+{"id":"UrSOD5","external_id":"adm-23140","type":"special_event","date":"2027-02-14T00:00:00Z","titles":{"he":"שבוע כנס"},"public":false,"hide_from_lessons_tab":true,"end_date":"2027-02-22T00:00:00Z"},
+{"id":"HyjXZV","external_id":"adm-23429","type":"special_event","date":"2027-02-16T00:00:00Z","titles":{"he":"ערב תרבות - \"ברוכים הבאים\""},"public":false,"hide_from_lessons_tab":true,"start_time":"18:30","end_time":"20:00"},
+{"id":"mxmf7Y","external_id":"adm-21454","type":"convention","date":"2027-02-18T00:00:00Z","titles":{"he":"כנס \"קבלה לעם\" העולמי - במקום אחד"},"public":false,"hide_from_lessons_tab":true,"end_date":"2027-02-20T00:00:00Z"},
+{"id":"7afEAe","external_id":"adm-23110","type":"convention","date":"2027-02-19T00:00:00Z","titles":{"he":"הפסקה פעילה מקומית"},"public":false,"hide_from_lessons_tab":true,"start_time":"11:00","end_time":"12:00","end_date":"2027-02-19T00:00:00Z"},
+{"id":"EXLe5H","external_id":"adm-23121","type":"convention","date":"2027-02-20T00:00:00Z","titles":{"he":"שיעור 4 - הפצה: מקום לאור בעולם\n\n"},"public":false,"hide_from_lessons_tab":true,"start_time":"08:30","end_time":"11:00","end_date":"2027-02-20T00:00:00Z"},
+{"id":"zDyngW","external_id":"adm-23433","type":"special_event","date":"2027-02-21T00:00:00Z","titles":{"he":"טיול"},"public":false,"hide_from_lessons_tab":true,"start_time":"06:00","end_time":"17:30"}
+]

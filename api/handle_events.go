@@ -151,7 +151,9 @@ func (a *App) HandleGetEvent(w http.ResponseWriter, r *http.Request) {
 //   - to_date (string): filter events until this date (YYYY-MM-DD)
 //   - types (string): comma-separated event types to include (e.g., ?types=convention,holiday)
 //   - exclude_types (string): comma-separated event types to exclude
-//   - parent_id (string): filter by parent event ID (sessions of a convention)
+//   - parent_id (string): filter by parent event ID (sessions of a convention);
+//     for a multi-day special event such as a convention week, the sessions of the
+//     conventions inside its dates are included
 //   - hide_from_lessons_tab (bool): filter by hide_from_lessons_tab flag
 //   - sort (string): "asc" for soonest-first, defaults to "desc" (latest-first)
 func (a *App) HandleListEvents(w http.ResponseWriter, r *http.Request) {
@@ -229,7 +231,11 @@ func (a *App) HandleListEvents(w http.ResponseWriter, r *http.Request) {
 
 	// Parent event filter (?parent_id=abc123)
 	if parentID := queryParams.Get("parent_id"); parentID != "" {
-		filter["parent_event_id"] = parentID
+		if nested := a.nestedConventionIDs(parentID); len(nested) > 0 {
+			filter["parent_event_id"] = bson.M{"$in": append(nested, parentID)}
+		} else {
+			filter["parent_event_id"] = parentID
+		}
 	}
 
 	// Hide from lessons tab filter (?hide_from_lessons_tab=true)
@@ -273,6 +279,30 @@ func (a *App) HandleListEvents(w http.ResponseWriter, r *http.Request) {
 		"limit":    limit,
 		"offset":   offset,
 	})
+}
+
+// nestedConventionIDs returns the conventions that take place inside the dates of
+// a multi-day special event (a convention week), so that the week can show their
+// sessions along with its own.
+func (a *App) nestedConventionIDs(parentID string) []string {
+	parent, err := a.eventStore.GetEvent(parentID)
+	if err != nil || parent.Type != "special_event" || parent.EndDate == nil {
+		return nil
+	}
+	conventions, _, err := a.eventStore.ListEventsFiltered(bson.M{
+		"type": "convention",
+		"date": bson.M{"$gte": parent.Date, "$lte": *parent.EndDate},
+	}, 0, 0, true)
+	if err != nil {
+		return nil
+	}
+	var ids []string
+	for _, c := range conventions {
+		if c.EndDate == nil || !c.EndDate.After(*parent.EndDate) {
+			ids = append(ids, c.ID)
+		}
+	}
+	return ids
 }
 
 // getDefaultTitles returns default titles for an event type in all supported languages

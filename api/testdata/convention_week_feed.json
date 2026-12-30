@@ -1,0 +1,21 @@
+[
+{"id":"adm-5182","type":"regular","date":"2027-02-13","startTime":"2:50","endTime":"5:20","title":{"he":"שיעור הקבלה היומי","en":"Morning Lesson"},"private":false},
+{"id":"adm-23140","type":"special","date":"2027-02-14","startTime":"","endTime":"","title":{"he":"שבוע כנס","en":"Convention Week"},"private":false,"endDate":"2027-02-22"},
+{"id":"adm-5183","type":"regular","date":"2027-02-14","startTime":"03:00","endTime":"05:20","title":{"he":"שיעור הקבלה היומי","en":"Morning Lesson"},"private":false},
+{"id":"adm-23404","type":"regular","date":"2027-02-14","startTime":"05:45","endTime":"06:15","title":{"he":"בופה בוקר (לא משודר)","en":"Morning Buffet (not broadcast)"},"private":false},
+{"id":"adm-3814","type":"regular","date":"2027-02-15","startTime":"12:00","endTime":"13:30","title":{"he":"שיעור צוהריים","en":"Afternoon Lesson"},"private":false},
+{"id":"adm-23429","type":"special","date":"2027-02-16","startTime":"18:30","endTime":"20:00","title":{"he":"ערב תרבות - \"ברוכים הבאים\"","en":"Culture Evening - \"Welcome\""},"private":false},
+{"id":"adm-21454","type":"conference","date":"2027-02-18","startTime":"","endTime":"","title":{"he":"כנס \"קבלה לעם\" העולמי - במקום אחד","en":"World Kabbalah Convention - In One Place"},"private":false,"endDate":"2027-02-20"},
+{"id":"adm-23100","type":"regular","date":"2027-02-18","startTime":"08:30","endTime":"11:00","title":{"he":"שיעור 1 - אין עוד מלבדו\n","en":"Lesson 1 - There Is None Else Besides Him"},"private":false,"endDate":"2027-02-18","parentId":"adm-21454"},
+{"id":"adm-23385","type":"regular","date":"2027-02-18","startTime":"10:05","endTime":"10:50","title":{"he":"שאלות ותשובות עם ההנהלה","en":"Questions and answers with the management"},"private":false,"parentId":"adm-21454"},
+{"id":"adm-23101","type":"regular","date":"2027-02-18","startTime":"11:00","endTime":"12:00","title":{"he":"הפסקה פעילה מקומית","en":"Active Local Break"},"private":false,"endDate":"2027-02-18","parentId":"adm-21454"},
+{"id":"adm-23382","type":"regular","date":"2027-02-18","startTime":"15:00","endTime":"17:00","title":{"he":"הסרט \"בעל הסולם - האיש שחזה את העתיד\"","en":"Film \"Baal HaSulam - The Man Who Foresaw the Future\""},"private":false,"parentId":"adm-21454"},
+{"id":"adm-23379","type":"regular","date":"2027-02-18","startTime":"15:10","endTime":"16:40","title":{"he":"הקרנת הסרט","en":"Film screening"},"private":false,"parentId":"adm-21454"},
+{"id":"adm-23110","type":"regular","date":"2027-02-19","startTime":"11:00","endTime":"12:00","title":{"he":"הפסקה פעילה מקומית","en":"Active Local Break"},"private":false,"endDate":"2027-02-19","parentId":"adm-21454"},
+{"id":"adm-23121","type":"regular","date":"2027-02-20","startTime":"08:30","endTime":"11:00","title":{"he":"שיעור 4 - הפצה: מקום לאור בעולם\n\n","en":"Lesson 4 - Dissemination: A Place for Light in the World"},"private":false,"endDate":"2027-02-20","parentId":"adm-21454"},
+{"id":"adm-23433","type":"special","date":"2027-02-21","startTime":"","endTime":"","title":{"he":"טיול","en":"Trip"},"private":false},
+{"id":"adm-756","type":"regular","date":"2027-02-21","startTime":"02:40","endTime":"03:00","title":{"he":"הכנה לשיעור","en":"Lesson Preparation"},"private":false},
+{"id":"adm-5190","type":"regular","date":"2027-02-21","startTime":"03:00","endTime":"05:20","title":{"he":"שיעור הקבלה היומי","en":"Morning Lesson"},"private":false},
+{"id":"adm-9414","type":"regular","date":"2027-02-21","startTime":"16:00","endTime":"17:30","title":{"he":"שיעור - \"לומדים מהמקורות\"","en":"Lesson - Studying from the Sources"},"private":false},
+{"id":"adm-3820","type":"regular","date":"2027-02-23","startTime":"12:00","endTime":"13:30","title":{"he":"שיעור צוהריים","en":"Afternoon Lesson"},"private":false}
+]
