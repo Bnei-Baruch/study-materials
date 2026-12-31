@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Trash2, Plus, Check, X } from 'lucide-react'
 import { getApiUrl } from '@/lib/api'
+import { authFetch } from '@/lib/authFetch'
 
 interface TemplateDefinition {
   id: string
@@ -74,7 +75,7 @@ export default function TemplateManager() {
     if (!editingTemplate) return
 
     try {
-      const res = await fetch(getApiUrl(`/templates/${editingTemplate.id}`), {
+      const res = await authFetch(getApiUrl(`/templates/${editingTemplate.id}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -98,7 +99,7 @@ export default function TemplateManager() {
 
   const deleteTemplate = async (id: string) => {
     try {
-      const res = await fetch(getApiUrl(`/templates/${id}`), {
+      const res = await authFetch(getApiUrl(`/templates/${id}`), {
         method: 'DELETE',
       })
 
@@ -126,7 +127,7 @@ export default function TemplateManager() {
     }
 
     try {
-      const res = await fetch(getApiUrl('/templates'), {
+      const res = await authFetch(getApiUrl('/templates'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newTemplate),

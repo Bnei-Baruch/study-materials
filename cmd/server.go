@@ -108,9 +108,19 @@ func serverFn(cmd *cobra.Command, args []string) {
 	// Load API secret key
 	apiSecretKey := viper.GetString("api.secret_key")
 	if apiSecretKey == "" {
-		log.Println("WARNING: API_SECRET_KEY is not set — write endpoints are unprotected")
+		log.Println("API_SECRET_KEY is not set — no key has full write access")
+	}
+	authConfig := api.AuthConfig{
+		KeycloakURL:      viper.GetString("keycloak.url"),
+		KeycloakRealm:    viper.GetString("keycloak.realm"),
+		KeycloakClientID: viper.GetString("keycloak.client_id"),
+		TeamTokens:       viper.GetString("api.team_tokens"),
+		Enforce:          viper.GetBool("api.auth_enforce"),
+	}
+	if authConfig.Enforce {
+		log.Println("Write protection: ENFORCED (API_AUTH_ENFORCE=true)")
 	} else {
-		log.Println("API secret key protection enabled")
+		log.Println("Write protection: LOG ONLY — outside writes without credentials are allowed (set API_AUTH_ENFORCE=true)")
 	}
 
 	// Ensure canonical event type colors (fixes legacy DB records)
@@ -124,7 +134,7 @@ func serverFn(cmd *cobra.Command, args []string) {
 	log.Printf("bb-lineup base URL: %s", bbLineupBaseURL)
 
 	// Start API server with dependencies
-	app := api.NewApp(partStore, eventStore, mongoEventTypeStore, mongoTemplateStore, kabbalahmediaClient, templateConfig, apiSecretKey, bbLineupBaseURL)
+	app := api.NewApp(partStore, eventStore, mongoEventTypeStore, mongoTemplateStore, kabbalahmediaClient, templateConfig, apiSecretKey, authConfig, bbLineupBaseURL)
 
 	// bb-lineup sync defaults to OFF — it must be explicitly opted into with
 	// BB_LINEUP_SYNC_ENABLED=true. Defaulting to enabled-unless-disabled bit
