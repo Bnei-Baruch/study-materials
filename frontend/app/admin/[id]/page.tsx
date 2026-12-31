@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { getApiUrl } from '@/lib/api'
+import { changedFields, fetchFreshParts, updatePart } from '@/lib/partUpdates'
 import { formatEventDate, formatDateForInput } from '@/lib/dateUtils'
 import Link from 'next/link'
 import EventTypeBadge from '@/components/EventTypeBadge'
@@ -386,16 +387,10 @@ const fetchEventAndParts = async () => {
         }
       }
 
-      // Fetch parts for this event with language filter
-      // If selectedLanguage is 'ALL', fetch without language filter (get all languages)
-      const languageParam = selectedLanguage === 'ALL' ? '' : `?language=${selectedLanguage}`
-      const partsRes = await fetch(getApiUrl(`/events/${eventId}/parts${languageParam}`))
-      if (partsRes.ok) {
-        const partsData = await partsRes.json()
-        const fetchedParts = (partsData.parts || []).map((p: Part) => ({ ...p, part_number: p.part_number ?? p.order }))
-        setParts(fetchedParts)
-        return fetchedParts
-      }
+      // Fetch parts for this event, then apply the language filter
+      const fetchedParts = filterBySelectedLanguage(await fetchFreshParts(eventId))
+      setParts(fetchedParts)
+      return fetchedParts
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {
@@ -403,15 +398,37 @@ const fetchEventAndParts = async () => {
     }
   }
 
-  const startEdit = (part: Part) => {
-    setEditingPartId(part.id)
-    setEditedPart({...part})
-    setOriginalPart({...part})
+  const filterBySelectedLanguage = (allParts: Part[]) =>
+    selectedLanguage === 'ALL' ? allParts : allParts.filter(p => p.language === selectedLanguage)
+
+  // Editing always starts from the current version, not from what the page loaded earlier
+  const loadPartForEdit = async (partId: string) => {
+    try {
+      const allParts: Part[] = await fetchFreshParts(eventId)
+      setParts(filterBySelectedLanguage(allParts))
+      const part = allParts.find(p => p.id === partId)
+      if (!part) throw new Error('This part no longer exists. Reload the page.')
+      return { part, allParts }
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to load part')
+      return null
+    }
   }
 
-  const startEditAll = (part: Part, scrollToLang?: string) => {
+  const startEdit = async (clicked: Part) => {
+    const loaded = await loadPartForEdit(clicked.id)
+    if (!loaded) return
+    setEditingPartId(loaded.part.id)
+    setEditedPart({...loaded.part})
+    setOriginalPart({...loaded.part})
+  }
+
+  const startEditAll = async (clicked: Part, scrollToLang?: string) => {
+    const loaded = await loadPartForEdit(clicked.id)
+    if (!loaded) return
+    const { part, allParts } = loaded
     // Group by order (unique sort position — the stable group key)
-    const partsForGroup = parts.filter(p => p.order === part.order)
+    const partsForGroup = filterBySelectedLanguage(allParts).filter(p => p.order === part.order)
     const edited: { [key: string]: Part } = {}
     const original: { [key: string]: Part } = {}
 
@@ -450,44 +467,21 @@ const fetchEventAndParts = async () => {
 
     const newSortedOrders = arrayMove(sortedOrders, activeIndex, overIndex)
 
-    // Build update list: for each position that changed, update all parts in that group
-    const updates: Array<{ part: Part; newOrder: number }> = []
-    for (let i = 0; i < sortedOrders.length; i++) {
-      if (sortedOrders[i] === newSortedOrders[i]) continue
-      const groupParts = parts.filter(p => p.order === newSortedOrders[i])
-      groupParts.forEach(p => updates.push({ part: p, newOrder: sortedOrders[i] }))
-    }
-
     try {
-      await Promise.all(
-        updates.map(({ part, newOrder }) =>
-          fetch(getApiUrl(`/parts/${part.id}`), {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              title: part.title,
-              description: part.description,
-              part_number: part.part_number,
-              order: newOrder,
-              sources: part.sources,
-              excerpts_link: part.excerpts_link || '',
-              transcript_link: part.transcript_link || '',
-              transcript_start_point: part.transcript_start_point || '',
-              transcript_end_point: part.transcript_end_point || '',
-              lesson_link: part.lesson_link || '',
-              program_link: part.program_link || '',
-              reading_before_sleep_link: part.reading_before_sleep_link || '',
-              lesson_preparation_link: part.lesson_preparation_link || '',
-              lineup_for_hosts_link: part.lineup_for_hosts_link || '',
-              recorded_lesson_date: part.recorded_lesson_date || '',
-              custom_links: part.custom_links || [],
-              show_updated_badge: part.show_updated_badge || false,
-            }),
-          }).then(res => { if (!res.ok) throw new Error('Failed to reorder') })
-        )
-      )
+      // For each position that changed, move all language versions of that group
+      const current: Part[] = await fetchFreshParts(eventId)
+      const updates: Array<{ id: string; order: number }> = []
+      for (let i = 0; i < sortedOrders.length; i++) {
+        if (sortedOrders[i] === newSortedOrders[i]) continue
+        current
+          .filter(p => p.order === newSortedOrders[i])
+          .forEach(p => updates.push({ id: p.id, order: sortedOrders[i] }))
+      }
+
+      await Promise.all(updates.map(u => updatePart(current, u.id, { order: u.order })))
       await fetchEventAndParts()
-    } catch {
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to reorder')
       await fetchEventAndParts()
     }
   }
@@ -575,91 +569,34 @@ const fetchEventAndParts = async () => {
   }
 
   const savePart = async () => {
-    if (!editedPart) return
+    if (!editedPart || !originalPart) return
 
     try {
-      // If order changed, update all sibling parts (same old order) to keep order in sync across languages
-      if (originalPart) {
-        const orderChanged = editedPart.order !== originalPart.order
-        const partNumberChanged = editedPart.part_number !== originalPart.part_number
+      const changes = changedFields(originalPart, editedPart)
+      const current: Part[] = await fetchFreshParts(eventId)
 
-        if (orderChanged) {
-          // Swap: move parts at the new position to the vacated old position
-          const displaced = parts.filter(p => p.order === editedPart.order && p.order !== originalPart.order)
-          for (const p of displaced) {
-            const res = await fetch(getApiUrl(`/parts/${p.id}`), {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                title: p.title, description: p.description,
-                part_number: p.part_number, order: originalPart.order,
-                sources: p.sources, excerpts_link: p.excerpts_link || '',
-                transcript_link: p.transcript_link || '', transcript_start_point: p.transcript_start_point || '', transcript_end_point: p.transcript_end_point || '',
-                lesson_link: p.lesson_link || '',
-                program_link: p.program_link || '', reading_before_sleep_link: p.reading_before_sleep_link || '',
-                lesson_preparation_link: p.lesson_preparation_link || '', lineup_for_hosts_link: p.lineup_for_hosts_link || '',
-                recorded_lesson_link: p.recorded_lesson_link || '', recorded_lesson_date: p.recorded_lesson_date || '',
-                custom_links: p.custom_links || [], show_updated_badge: p.show_updated_badge || false,
-              }),
-            })
-            if (!res.ok) throw new Error(`Failed to swap position for ${p.language} version`)
-          }
-        }
+      // Position and part_number are shared by all language versions
+      const shared: { order?: number; part_number?: number } = {}
+      if ('order' in changes) shared.order = editedPart.order
+      if ('part_number' in changes) shared.part_number = editedPart.part_number
 
-        if (orderChanged || partNumberChanged) {
-          // Propagate position and part_number changes to all sibling language variants
-          const siblings = parts.filter(p => p.order === originalPart.order && p.id !== editedPart.id)
-          for (const sibling of siblings) {
-            const res = await fetch(getApiUrl(`/parts/${sibling.id}`), {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                title: sibling.title, description: sibling.description,
-                part_number: editedPart.part_number, order: editedPart.order,
-                sources: sibling.sources, excerpts_link: sibling.excerpts_link || '',
-                transcript_link: sibling.transcript_link || '', transcript_start_point: sibling.transcript_start_point || '', transcript_end_point: sibling.transcript_end_point || '',
-                lesson_link: sibling.lesson_link || '',
-                program_link: sibling.program_link || '', reading_before_sleep_link: sibling.reading_before_sleep_link || '',
-                lesson_preparation_link: sibling.lesson_preparation_link || '', lineup_for_hosts_link: sibling.lineup_for_hosts_link || '',
-                recorded_lesson_link: sibling.recorded_lesson_link || '', recorded_lesson_date: sibling.recorded_lesson_date || '',
-                custom_links: sibling.custom_links || [], show_updated_badge: sibling.show_updated_badge || false,
-              }),
-            })
-            if (!res.ok) throw new Error(`Failed to update ${sibling.language} version`)
-          }
+      if (shared.order !== undefined) {
+        // Swap: move parts at the new position to the vacated old position
+        const displaced = current.filter(p => p.order === editedPart.order && p.order !== originalPart.order)
+        for (const p of displaced) {
+          await updatePart(current, p.id, { order: originalPart.order })
         }
       }
 
-      const response = await fetch(getApiUrl(`/parts/${editedPart.id}`), {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          title: editedPart.title,
-          description: editedPart.description,
-          part_number: editedPart.part_number,
-          order: editedPart.order,
-          sources: editedPart.sources,
-          excerpts_link: editedPart.excerpts_link || '',
-          transcript_link: editedPart.transcript_link || '',
-          transcript_start_point: editedPart.transcript_start_point || '',
-          transcript_end_point: editedPart.transcript_end_point || '',
-          lesson_link: editedPart.lesson_link || '',
-          program_link: editedPart.program_link || '',
-          reading_before_sleep_link: editedPart.reading_before_sleep_link || '',
-          lesson_preparation_link: editedPart.lesson_preparation_link || '',
-          lineup_for_hosts_link: editedPart.lineup_for_hosts_link || '',
-          recorded_lesson_link: editedPart.recorded_lesson_link || '',
-          recorded_lesson_date: editedPart.recorded_lesson_date || '',
-          custom_links: editedPart.custom_links || [],
-          show_updated_badge: editedPart.show_updated_badge || false,
-        }),
-      })
+      if (Object.keys(shared).length > 0) {
+        const siblings = current.filter(p => p.order === originalPart.order && p.id !== editedPart.id)
+        for (const sibling of siblings) {
+          await updatePart(current, sibling.id, shared)
+        }
+      }
 
-      if (!response.ok) {
-        const errorText = await response.text()
-        throw new Error(`Failed to update part: ${response.status} ${errorText}`)
+      if (Object.keys(changes).length > 0) {
+        await updatePart(current, editedPart.id, changes)
       }
 
       // Refresh parts
@@ -674,6 +611,12 @@ const fetchEventAndParts = async () => {
 
   const saveAllParts = async () => {
     try {
+      // Only the languages the user actually changed are written
+      const changed = Object.entries(editedParts)
+        .map(([lang, part]) => ({ id: part.id, changes: changedFields(originalParts[lang], part) }))
+        .filter(c => Object.keys(c.changes).length > 0)
+      const current: Part[] = await fetchFreshParts(eventId)
+
       const newOrder = Object.values(editedParts)[0]?.order
       const oldOrder = editingPartOrder !== null
         ? Object.values(originalParts)[0]?.order
@@ -681,57 +624,14 @@ const fetchEventAndParts = async () => {
 
       // If position (order) changed, swap any parts currently occupying the new position
       if (newOrder !== undefined && oldOrder !== undefined && newOrder !== oldOrder) {
-        const displaced = parts.filter(p => p.order === newOrder && !Object.values(editedParts).some(ep => ep.id === p.id))
+        const displaced = current.filter(p => p.order === newOrder && !Object.values(editedParts).some(ep => ep.id === p.id))
         for (const p of displaced) {
-          const res = await fetch(getApiUrl(`/parts/${p.id}`), {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              title: p.title, description: p.description,
-              part_number: p.part_number, order: oldOrder,
-              sources: p.sources, excerpts_link: p.excerpts_link || '',
-              transcript_link: p.transcript_link || '', transcript_start_point: p.transcript_start_point || '', transcript_end_point: p.transcript_end_point || '',
-              lesson_link: p.lesson_link || '',
-              program_link: p.program_link || '', reading_before_sleep_link: p.reading_before_sleep_link || '',
-              lesson_preparation_link: p.lesson_preparation_link || '', lineup_for_hosts_link: p.lineup_for_hosts_link || '',
-              recorded_lesson_link: p.recorded_lesson_link || '', recorded_lesson_date: p.recorded_lesson_date || '',
-              custom_links: p.custom_links || [], show_updated_badge: p.show_updated_badge || false,
-            }),
-          })
-          if (!res.ok) throw new Error(`Failed to swap position for ${p.language} version`)
+          await updatePart(current, p.id, { order: oldOrder })
         }
       }
 
-      for (const [_, part] of Object.entries(editedParts)) {
-        const response = await fetch(getApiUrl(`/parts/${part.id}`), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: part.title,
-            description: part.description,
-            part_number: part.part_number,
-            order: part.order,
-            sources: part.sources,
-            excerpts_link: part.excerpts_link || '',
-            transcript_link: part.transcript_link || '',
-            transcript_start_point: part.transcript_start_point || '',
-            transcript_end_point: part.transcript_end_point || '',
-            lesson_link: part.lesson_link || '',
-            program_link: part.program_link || '',
-            reading_before_sleep_link: part.reading_before_sleep_link || '',
-            lesson_preparation_link: part.lesson_preparation_link || '',
-            lineup_for_hosts_link: part.lineup_for_hosts_link || '',
-            recorded_lesson_link: part.recorded_lesson_link || '',
-            recorded_lesson_date: part.recorded_lesson_date || '',
-            custom_links: part.custom_links || [],
-            show_updated_badge: part.show_updated_badge || false,
-          }),
-        })
-
-        if (!response.ok) {
-          const errorText = await response.text()
-          throw new Error(`Failed to update ${part.language} version: ${response.status} ${errorText}`)
-        }
+      for (const { id, changes } of changed) {
+        await updatePart(current, id, changes)
       }
 
       setEditingPartOrder(null)
