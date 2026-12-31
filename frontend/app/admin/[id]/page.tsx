@@ -54,6 +54,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { authFetch } from '@/lib/authFetch'
 
 function SortablePartGroup({
   id,
@@ -340,7 +341,7 @@ function AdminEventDetailPageContent() {
 
 const acceptPendingSync = async (partId: string, field: string) => {
     try {
-      const res = await fetch(getApiUrl(`/parts/${partId}/accept-pending/${field}`), {
+      const res = await authFetch(getApiUrl(`/parts/${partId}/accept-pending/${field}`), {
         method: 'POST',
       })
       if (!res.ok) throw new Error(`Failed to accept pending ${field}`)
@@ -656,7 +657,7 @@ const fetchEventAndParts = async () => {
     }
 
     try {
-      const response = await fetch(getApiUrl(`/parts/${partId}`), {
+      const response = await authFetch(getApiUrl(`/parts/${partId}`), {
         method: 'DELETE',
       })
 
@@ -679,7 +680,7 @@ const fetchEventAndParts = async () => {
     try {
       const toDelete = parts.filter(p => p.order === orderVal)
       for (const part of toDelete) {
-        const response = await fetch(getApiUrl(`/parts/${part.id}`), {
+        const response = await authFetch(getApiUrl(`/parts/${part.id}`), {
           method: 'DELETE',
         })
         if (!response.ok) {
@@ -704,7 +705,7 @@ const fetchEventAndParts = async () => {
     }
 
     try {
-      const response = await fetch(getApiUrl(`/events/${eventId}`), {
+      const response = await authFetch(getApiUrl(`/events/${eventId}`), {
         method: 'DELETE',
       })
 
@@ -726,7 +727,7 @@ const fetchEventAndParts = async () => {
     if (!newDateStr) return
 
     try {
-      const response = await fetch(getApiUrl(`/events/${eventId}/duplicate`), {
+      const response = await authFetch(getApiUrl(`/events/${eventId}/duplicate`), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -753,7 +754,7 @@ const fetchEventAndParts = async () => {
     if (!event) return
 
     try {
-      const response = await fetch(getApiUrl(`/events/${eventId}/toggle-public`), {
+      const response = await authFetch(getApiUrl(`/events/${eventId}/toggle-public`), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -778,7 +779,7 @@ const fetchEventAndParts = async () => {
     if (!event) return
 
     try {
-      const response = await fetch(getApiUrl(`/events/${eventId}`), {
+      const response = await authFetch(getApiUrl(`/events/${eventId}`), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -888,7 +889,7 @@ const fetchEventAndParts = async () => {
     if (!event) return
 
     try {
-      const response = await fetch(getApiUrl(`/events/${eventId}`), {
+      const response = await authFetch(getApiUrl(`/events/${eventId}`), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -920,7 +921,7 @@ const fetchEventAndParts = async () => {
     if (!event) return
 
     try {
-      const response = await fetch(getApiUrl(`/events/${eventId}`), {
+      const response = await authFetch(getApiUrl(`/events/${eventId}`), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -953,7 +954,7 @@ const fetchEventAndParts = async () => {
     if (!event) return
 
     try {
-      const response = await fetch(getApiUrl(`/events/${eventId}`), {
+      const response = await authFetch(getApiUrl(`/events/${eventId}`), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1427,7 +1428,7 @@ const fetchEventAndParts = async () => {
                       <button
                         title={session.hide_from_lessons_tab ? 'Hidden from lessons tab — click to show' : 'Visible in lessons tab — click to hide'}
                         onClick={async () => {
-                          await fetch(getApiUrl(`/events/${session.id}`), {
+                          await authFetch(getApiUrl(`/events/${session.id}`), {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ hide_from_lessons_tab: !session.hide_from_lessons_tab }),

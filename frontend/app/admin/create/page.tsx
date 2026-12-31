@@ -7,6 +7,7 @@ import Link from 'next/link'
 import ProtectedRoute from '@/components/ProtectedRoute'
 import { useAuth } from '@/contexts/AuthContext'
 import EventTypeSelect from '@/components/EventTypeSelect'
+import { authFetch } from '@/lib/authFetch'
 
 // Helper function to get default title for an event type in a specific language
 function getDefaultTitle(eventType: string, lang: string): string {
@@ -174,7 +175,7 @@ function CreateEventPageContent() {
         requestBody.titles = customTitles
       }
 
-      const response = await fetch(getApiUrl('/events'), {
+      const response = await authFetch(getApiUrl('/events'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

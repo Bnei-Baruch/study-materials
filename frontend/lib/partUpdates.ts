@@ -1,4 +1,5 @@
 import { getApiUrl } from '@/lib/api'
+import { authFetch } from '@/lib/authFetch'
 
 // Fields that PUT /api/parts/{id} overwrites. The request replaces all of them,
 // so every request has to carry the full set.
@@ -46,7 +47,7 @@ export async function updatePart(current: any[], partId: string, changes: Record
   const body: Record<string, any> = {}
   for (const field of EDITABLE_FIELDS) body[field] = merged[field]
 
-  const res = await fetch(getApiUrl(`/parts/${partId}`), {
+  const res = await authFetch(getApiUrl(`/parts/${partId}`), {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

@@ -20,6 +20,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { authFetch } from '@/lib/authFetch'
 
 const LANGUAGES = ['he', 'en', 'ru', 'es', 'de', 'it', 'fr', 'uk', 'tr', 'pt-BR', 'bg'] as const
 
@@ -171,7 +172,7 @@ export default function EventTypeManager() {
     }
 
     try {
-      const res = await fetch(getApiUrl('/event-types'), {
+      const res = await authFetch(getApiUrl('/event-types'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newType),
@@ -194,7 +195,7 @@ export default function EventTypeManager() {
     }
 
     try {
-      const res = await fetch(getApiUrl(`/event-types/${editingType.id}`), {
+      const res = await authFetch(getApiUrl(`/event-types/${editingType.id}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ color: editingType.color, titles: editingType.titles }),
@@ -210,7 +211,7 @@ export default function EventTypeManager() {
 
   const handleDelete = async (id: string) => {
     try {
-      const res = await fetch(getApiUrl(`/event-types/${id}`), { method: 'DELETE' })
+      const res = await authFetch(getApiUrl(`/event-types/${id}`), { method: 'DELETE' })
       if (!res.ok) throw new Error('Failed to delete event type')
       await fetchEventTypes()
       setDeleteConfirm(null)
@@ -231,7 +232,7 @@ export default function EventTypeManager() {
     try {
       await Promise.all(
         reordered.map((et, i) =>
-          fetch(getApiUrl(`/event-types/${et.id}`), {
+          authFetch(getApiUrl(`/event-types/${et.id}`), {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ order: i }),
