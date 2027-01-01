@@ -118,6 +118,13 @@ func resolveRegularType(a *App, titleEn string) string {
 	return "other"
 }
 
+// replacementKey identifies an event by date+type+Hebrew title. It is how a row
+// that was deleted from the calendar and created again (new ID, often a new
+// time) is recognised as the event we already have.
+func replacementKey(date time.Time, eventType, titleHe string) string {
+	return date.Format("2006-01-02") + "|" + eventType + "|" + strings.TrimSpace(titleHe)
+}
+
 // SyncExternalEvents fetches events from events.kli.one and upserts them locally.
 //
 //   - conference/holiday/special rows become local "container" events (convention,
@@ -131,6 +138,9 @@ func resolveRegularType(a *App, titleEn string) string {
 //     skipped entirely. "Lesson Preparation" rows are not imported as their own
 //     event; instead they widen the StartTime of the lesson they immediately
 //     precede (same day, prep's endTime == lesson's startTime).
+//   - A new regular row takes over the local event of the same date, type and
+//     Hebrew title whose ExternalID is gone from the feed, if there is exactly
+//     one, so its parts and Public flag stay with it.
 //   - Events previously synced but no longer present upstream are soft-unpublished
 //     (Public=false) rather than deleted, so admin edits/content are never lost.
 //
@@ -211,6 +221,25 @@ func (a *App) applyExternalEvents(extEvents []externalEvent, today time.Time) {
 			}
 		}
 	}
+
+	fetchedExtIDs := make(map[string]struct{}, len(extEvents))
+	for _, ext := range extEvents {
+		fetchedExtIDs[ext.ID] = struct{}{}
+	}
+
+	// Local events whose row is gone from the feed, which a new row may replace.
+	goneByKey := make(map[string][]*storage.Event)
+	for i := range allEvents {
+		local := &allEvents[i]
+		if local.ExternalID == "" || strings.TrimSpace(local.Titles["he"]) == "" {
+			continue
+		}
+		if _, stillPresent := fetchedExtIDs[local.ExternalID]; !stillPresent {
+			key := replacementKey(local.Date, local.Type, local.Titles["he"])
+			goneByKey[key] = append(goneByKey[key], local)
+		}
+	}
+	adopted := make(map[string]bool) // local IDs taken over by a new row
 
 	created, updated, orphaned := 0, 0, 0
 
@@ -466,6 +495,35 @@ func (a *App) applyExternalEvents(extEvents []externalEvent, today time.Time) {
 				continue
 			}
 
+			// The row may be an event we already have, deleted from the calendar
+			// and created again. With more than one candidate there is no telling
+			// which, so a new event is created.
+			key := replacementKey(startDate, localType, titles["he"])
+			if gone := goneByKey[key]; len(gone) == 1 {
+				match := gone[0]
+				oldExtID := match.ExternalID
+				match.ExternalID = ext.ID
+				match.EndDate = endDatePtr
+				match.StartTime = startTime
+				match.EndTime = ext.EndTime
+				match.ParentEventID = parentEventID
+				for k, v := range titles {
+					match.Titles[k] = v
+				}
+				// Marked even if the save fails: phase 3 must not unpublish an
+				// event that is still in the calendar under its new ID.
+				adopted[match.ID] = true
+				delete(goneByKey, key)
+				if err := a.eventStore.SaveEvent(match); err != nil {
+					log.Printf("[sync] Replace %s with %s error: %v", oldExtID, ext.ID, err)
+					continue
+				}
+				log.Printf("[sync] %s replaces %s on event %s", ext.ID, oldExtID, match.ID)
+				updated++
+				extIDToLocalID[ext.ID] = match.ID
+				continue
+			}
+
 			event := &storage.Event{
 				ExternalID:         ext.ID,
 				Date:               startDate,
@@ -489,13 +547,11 @@ func (a *App) applyExternalEvents(extEvents []externalEvent, today time.Time) {
 	}
 
 	// Phase 3: soft-unpublish events that no longer appear upstream at all.
-	fetchedExtIDs := make(map[string]struct{}, len(extEvents))
-	for _, ext := range extEvents {
-		fetchedExtIDs[ext.ID] = struct{}{}
-	}
 	for i := range existing {
 		local := &existing[i]
-		if local.ExternalID == "" {
+		// existing holds copies from before this run, so an adopted event still
+		// shows its old ID here; saving it would undo the takeover.
+		if local.ExternalID == "" || adopted[local.ID] {
 			continue
 		}
 		if _, stillPresent := fetchedExtIDs[local.ExternalID]; stillPresent {
